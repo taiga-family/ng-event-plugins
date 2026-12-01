@@ -9,22 +9,41 @@ const MOVE_THRESHOLD = 15;
 
 export class LongtapEventPlugin extends EventManagerPlugin {
     private readonly isIOS = !!SAFE_NAVIGATOR && isIos(SAFE_NAVIGATOR);
+    private readonly listeners = new WeakMap<
+        HTMLElement,
+        {count: number; cleanup: Function}
+    >();
 
     public addEventListener(
         element: HTMLElement,
         _event: string,
         handler: (event: Event) => void,
     ): Function {
-        const removeLongtapEventPolyfill = this.isIOS
-            ? this.listenTouchEvents(element)
-            : this.listenContextmenuEvent(element);
+        const listener = handler.bind(element);
+        let active = true;
+        const listeners = this.listeners.get(element) || {
+            count: 0,
+            cleanup: this.isIOS
+                ? this.listenTouchEvents(element)
+                : this.listenContextmenuEvent(element),
+        };
 
-        element.addEventListener('longtap', handler);
+        this.listeners.set(element, listeners);
+        element.addEventListener('longtap', listener);
+        listeners.count++;
 
         return () => {
-            removeLongtapEventPolyfill();
+            if (!active) {
+                return;
+            }
 
-            element.removeEventListener('longtap', handler);
+            active = false;
+            element.removeEventListener('longtap', listener);
+
+            if (--listeners.count === 0) {
+                this.listeners.delete(element);
+                listeners.cleanup();
+            }
         };
     }
 

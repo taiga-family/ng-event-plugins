@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, type DebugElement} from '@angular/core';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
+import {By, EventManager} from '@angular/platform-browser';
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {provideEventPlugins} from '@taiga-ui/event-plugins';
 
@@ -27,6 +27,7 @@ describe('LongtapEventPlugin', () => {
     let fixture: ComponentFixture<TestComponent>;
     let component: TestComponent;
     let div1Element: DebugElement;
+    const onLongtap = jest.fn();
 
     function createComponentBeforeEach(): void {
         beforeEach(() => {
@@ -35,6 +36,16 @@ describe('LongtapEventPlugin', () => {
             fixture.detectChanges();
 
             div1Element = fixture.debugElement.query(By.css('#div1'));
+
+            onLongtap.mockClear();
+
+            const removeListener = TestBed.inject(EventManager).addEventListener(
+                div1Element.nativeElement,
+                'longtap',
+                onLongtap,
+            );
+
+            fixture.componentRef.onDestroy(() => removeListener());
         });
     }
 
@@ -85,6 +96,8 @@ describe('LongtapEventPlugin', () => {
                 });
 
                 it('should fire longtap event', () => {
+                    expect(component.onLongtap).toHaveBeenCalledTimes(1);
+                    expect(onLongtap).toHaveBeenCalledTimes(1);
                     expect(component.onLongtap).toHaveBeenCalledWith(
                         new LongtapEvent('longtap', {
                             clientX: 123,
@@ -255,6 +268,8 @@ describe('LongtapEventPlugin', () => {
             });
 
             it('should fire longtap event', () => {
+                expect(component.onLongtap).toHaveBeenCalledTimes(1);
+                expect(onLongtap).toHaveBeenCalledTimes(1);
                 expect(component.onLongtap).toHaveBeenCalledWith(
                     new LongtapEvent('longtap', {
                         clientX: 123,
