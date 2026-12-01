@@ -1,3 +1,11 @@
+## [5.2.1](https://github.com/taiga-family/ng-event-plugins/compare/v5.2.0...v5.2.1) (2026-12-01)
+
+### 🐞 Bug Fixes
+
+- **longtap**: prevent callbacks call multiplication on multiple listeners
+  ([#1299](https://github.com/taiga-family/ng-event-plugins/pull/1299))
+  [(786f824)](https://github.com/taiga-family/ng-event-plugins/commit/786f824a46e0b4efbff0e599328986f156a604ab)
+
 ## [5.2.0](https://github.com/taiga-family/ng-event-plugins/compare/v5.1.0...v5.2.0) (2026-11-25)
 
 ### 🐞 Bug Fixes
